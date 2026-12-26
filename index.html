@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS Fácil — Gerador de Orçamento e Ordem de Serviço</title>
+  <style>
+    :root {
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --border: #d8e3dc;
+      --text: #152b22;
+      --muted: #526a5f;
+      --primary: #0f5132;
+      --primary-hover: #0a3b24;
+      --accent: #c58b2a;
+      --accent-soft: #fdf6e7;
+      --success: #0f766e;
+      --danger: #b91c1c;
+      --radius: 10px;
+      --shadow: 0 2px 6px rgba(21, 43, 34, 0.06), 0 1px 2px rgba(21, 43, 34, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header.topbar {
+      background: var(--surface);
+      border-bottom: 2px solid var(--accent);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), #197252);
+      color: #fdf6e7;
+      border: 1px solid rgba(197, 139, 42, 0.55);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--primary); }
+    .brand span { font-size: 12px; color: var(--muted); display: block; margin-top: -2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    button:hover { background: #eef4f0; border-color: #b7cbc0; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); }
+    button.success { background: var(--success); color: #fff; border-color: var(--success); }
+    button.success:hover { background: #115e59; }
+    button.danger-ghost { color: var(--danger); border-color: transparent; background: transparent; padding: 6px 8px; }
+    button.danger-ghost:hover { background: #fee2e2; }
+
+    .layout {
+      max-width: 1400px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: minmax(340px, 500px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
+
+    .editor { display: flex; flex-direction: column; gap: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label { font-size: 12px; font-weight: 600; color: #334155; }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea { resize: vertical; min-height: 68px; }
+
+    .item-header {
+      display: grid;
+      grid-template-columns: 1fr 64px 104px 32px;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr 64px 104px 32px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .item-row input { padding: 7px 8px; }
+    .preview-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+    .preview-label {
+      width: 100%;
+      max-width: 794px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .paper {
+      background: #fff;
+      width: 100%;
+      max-width: 794px;
+      min-height: 920px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      padding: 40px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 18px;
+    }
+
+    .doc-brand { display: flex; align-items: center; gap: 14px; }
+    .doc-logo { width: 60px; height: 60px; object-fit: contain; border-radius: 6px; border: 1px solid #e2e8f0; display: none; }
+    .doc-company h3 { font-size: 20px; font-weight: 800; color: #0f172a; }
+    .doc-company p { font-size: 12px; color: #475569; }
+    .doc-meta { text-align: right; min-width: 160px; }
+
+    .doc-badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .doc-meta p { font-size: 12px; color: #334155; }
+
+    .doc-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .doc-client {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+
+    .doc-client strong { font-size: 14px; color: #0f172a; }
+
+    table.doc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.doc-table th {
+      text-align: left;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 9px 10px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    table.doc-table td { padding: 10px; border-bottom: 1px solid #e2e8f0; color: #0f172a; }
+    table.doc-table th.num, table.doc-table td.num { text-align: right; white-space: nowrap; }
+
+    .doc-totals { margin-left: auto; width: 260px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .doc-total-row { display: flex; justify-content: space-between; color: #475569; }
+    .doc-total-row.grand {
+      border-top: 2px solid #0f172a;
+      padding-top: 8px;
+      margin-top: 4px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .doc-notes {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+
+    .doc-footer {
+      margin-top: auto;
+      padding-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .sig-line { border-top: 1px solid #94a3b8; padding-top: 6px; margin-top: 28px; }
+    .watermark { text-align: center; font-size: 10px; color: #94a3b8; padding-top: 10px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      body { background: #fff; }
+      header.topbar, .editor, .toast { display: none !important; }
+      .layout { display: block; margin: 0; padding: 0; max-width: none; }
+      .paper { border: none; box-shadow: none; max-width: none; padding: 18mm 16mm; min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">OS</div>
+      <div>
+        <h1>OS Fácil</h1>
+        <span>Gerador de Orçamento e Ordem de Serviço</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="btnReset">Novo / Limpar</button>
+      <button type="button" class="success" id="btnWhatsApp">Enviar p/ WhatsApp</button>
+      <button type="button" class="primary" id="btnPrint">Baixar / Imprimir PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="editor">
+      <div class="card">
+        <h2>Documento</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="docType">Tipo</label>
+            <select id="docType">
+              <option value="Orçamento">Orçamento</option>
+              <option value="Ordem de Serviço">Ordem de Serviço (OS)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="docNumber">Número</label>
+            <input type="text" id="docNumber" placeholder="2026-001" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="docDate">Data</label>
+            <input type="date" id="docDate" />
+          </div>
+          <div class="field">
+            <label for="docValidity">Validade / Garantia</label>
+            <input type="text" id="docValidity" placeholder="Ex: 7 dias / 90 dias" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Seus dados (Empresa / Técnico)</h2>
+        <div class="field">
+          <label for="companyName">Nome ou Empresa</label>
+          <input type="text" id="companyName" placeholder="Ex: TechFix Soluções em TI" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="companyDoc">CPF / CNPJ</label>
+            <input type="text" id="companyDoc" placeholder="00.000.000/0001-00" />
+          </div>
+          <div class="field">
+            <label for="companyPhone">WhatsApp / Telefone</label>
+            <input type="text" id="companyPhone" placeholder="(11) 99999-9999" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="companyEmail">E-mail / Cidade</label>
+          <input type="text" id="companyEmail" placeholder="contato@suaempresa.com.br — São Paulo, SP" />
+        </div>
+        <div class="field">
+          <label for="companyLogo">Logo (opcional)</label>
+          <input type="file" id="companyLogo" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cliente</h2>
+        <div class="field">
+          <label for="clientName">Nome / Empresa do Cliente</label>
+          <input type="text" id="clientName" placeholder="Ex: Clínica Saúde Total" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="clientPhone">Telefone / WhatsApp</label>
+            <input type="text" id="clientPhone" placeholder="(11) 98888-8888" />
+          </div>
+          <div class="field">
+            <label for="clientEquip">Equipamento / Local (opcional)</label>
+            <input type="text" id="clientEquip" placeholder="Ex: Servidor Dell / Rede Wi-Fi" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          Serviços e Itens
+          <button type="button" id="btnAddItem" style="padding:4px 10px; font-size:12px;">+ Adicionar item</button>
+        </h2>
+        <div class="item-header">
+          <span>Descrição do serviço / peça</span>
+          <span>Qtd</span>
+          <span>Valor Unit. (R$)</span>
+          <span></span>
+        </div>
+        <div id="itemsContainer"></div>
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="field">
+            <label for="discountValue">Desconto (R$)</label>
+            <input type="number" id="discountValue" min="0" step="0.01" value="0" />
+          </div>
+          <div class="field">
+            <label for="paymentMethod">Forma de pagamento</label>
+            <input type="text" id="paymentMethod" placeholder="Pix, Cartão ou Boleto" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Observações e Condições</h2>
+        <div class="field">
+          <textarea id="notes" placeholder="Ex: Prazo de execução: 1 dia útil. Garantia de 90 dias para o serviço realizado."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-wrap">
+      <div class="preview-label">Prévia em tempo real do documento (PDF)</div>
+      <article class="paper" id="paper">
+        <div class="doc-header">
+          <div class="doc-brand">
+            <img id="prevLogo" class="doc-logo" alt="Logo" />
+            <div class="doc-company">
+              <h3 id="prevCompanyName">Sua Empresa de TI</h3>
+              <p id="prevCompanyMeta">CNPJ • WhatsApp • E-mail</p>
+            </div>
+          </div>
+          <div class="doc-meta">
+            <div class="doc-badge" id="prevDocType">Orçamento</div>
+            <p><strong>Nº:</strong> <span id="prevDocNumber">2026-001</span></p>
+            <p><strong>Data:</strong> <span id="prevDocDate"></span></p>
+            <p id="prevValidityWrap"><strong>Validade/Garantia:</strong> <span id="prevValidity"></span></p>
+          </div>
+        </div>
+
+        <div>
+          <div class="doc-section-title">Dados do Cliente</div>
+          <div class="doc-client">
+            <strong id="prevClientName">Nome do Cliente</strong>
+            <div id="prevClientMeta" style="color:#475569; margin-top:2px;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="doc-section-title">Descrição dos Serviços / Peças</div>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Item / Serviço</th>
+                <th class="num">Qtd</th>
+                <th class="num">Unitário</th>
+                <th class="num">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="prevItemsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="doc-totals">
+          <div class="doc-total-row">
+            <span>Subtotal</span>
+            <span id="prevSubtotal">R$ 0,00</span>
+          </div>
+          <div class="doc-total-row" id="prevDiscountRow">
+            <span>Desconto</span>
+            <span id="prevDiscount">- R$ 0,00</span>
+          </div>
+          <div class="doc-total-row grand">
+            <span>Total</span>
+            <span id="prevTotal">R$ 0,00</span>
+          </div>
+          <div id="prevPayment" style="font-size:12px; color:#475569; text-align:right; margin-top:2px;"></div>
+        </div>
+
+        <div id="prevNotesWrap">
+          <div class="doc-section-title">Observações</div>
+          <div class="doc-notes" id="prevNotes"></div>
+        </div>
+
+        <div class="doc-footer">
+          <div><div class="sig-line">Assinatura do Técnico / Empresa</div></div>
+          <div><div class="sig-line">Assinatura do Cliente</div></div>
+        </div>
+
+        <div class="watermark">Gerado com OS Fácil — Versão Gratuita</div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "os_facil_mvp_v1";
+
+    const defaultState = () => ({
+      docType: "Orçamento",
+      docNumber: "2026-001",
+      docDate: new Date().toISOString().slice(0, 10),
+      docValidity: "7 dias",
+      companyName: "InfraFix Soluções em TI",
+      companyDoc: "00.000.000/0001-00",
+      companyPhone: "(11) 99999-9999",
+      companyEmail: "contato@infrafix.com.br — São Paulo, SP",
+      companyLogo: "",
+      clientName: "Clínica Exemplo",
+      clientPhone: "(11) 98888-7777",
+      clientEquip: "Rede Wi-Fi / Roteador Mikrotik",
+      items: [
+        { desc: "Configuração e otimização de rede Wi-Fi corporativa", qty: 1, price: 280 },
+        { desc: "Crimpagem e teste de pontos de rede (Cat6)", qty: 4, price: 45 }
+      ],
+      discountValue: 0,
+      paymentMethod: "Pix ou Cartão (até 3x)",
+      notes: "Prazo de execução: 1 dia útil.\nGarantia de 90 dias para o serviço prestado."
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...defaultState(), ...JSON.parse(saved) };
+      } catch (e) {}
+      return defaultState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function bindInputs() {
+      const fields = [
+        "docType", "docNumber", "docDate", "docValidity",
+        "companyName", "companyDoc", "companyPhone", "companyEmail",
+        "clientName", "clientPhone", "clientEquip",
+        "discountValue", "paymentMethod", "notes"
+      ];
+      fields.forEach((id) => {
+        const el = document.getElementById(id);
+        el.value = state[id] ?? "";
+        el.addEventListener("input", () => {
+          state[id] = id === "discountValue" ? Number(el.value || 0) : el.value;
+          saveState();
+          renderPreview();
+        });
+      });
+
+      document.getElementById("companyLogo").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.companyLogo = reader.result;
+          saveState();
+          renderPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderItemsEditor() {
+      const container = document.getElementById("itemsContainer");
+      container.innerHTML = "";
+      state.items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <input type="text" placeholder="Descrição do serviço ou peça" value="${escapeAttr(item.desc)}" data-idx="${idx}" data-field="desc" />
+          <input type="number" min="0" step="1" placeholder="Qtd" value="${item.qty}" data-idx="${idx}" data-field="qty" />
+          <input type="number" min="0" step="0.01" placeholder="R$" value="${item.price}" data-idx="${idx}" data-field="price" />
+          <button type="button" class="danger-ghost" title="Remover item" data-remove="${idx}">✕</button>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll("input").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const i = Number(inp.dataset.idx);
+          const f = inp.dataset.field;
+          state.items[i][f] = f === "desc" ? inp.value : Number(inp.value || 0);
+          saveState();
+          renderPreview();
+        });
+      });
+
+      container.querySelectorAll("[data-remove]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.remove);
+          state.items.splice(i, 1);
+          if (state.items.length === 0) state.items.push({ desc: "", qty: 1, price: 0 });
+          saveState();
+          renderItemsEditor();
+          renderPreview();
+        });
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function calcTotals() {
+      const subtotal = state.items.reduce((sum, it) => sum + Number(it.qty || 0) * Number(it.price || 0), 0);
+      const discount = Math.min(subtotal, Math.max(0, Number(state.discountValue || 0)));
+      const total = Math.max(0, subtotal - discount);
+      return { subtotal, discount, total };
+    }
+
+    function renderPreview() {
+      const logoEl = document.getElementById("prevLogo");
+      if (state.companyLogo) {
+        logoEl.src = state.companyLogo;
+        logoEl.style.display = "block";
+      } else {
+        logoEl.style.display = "none";
+      }
+
+      document.getElementById("prevDocType").textContent = state.docType || "Orçamento";
+      document.getElementById("prevDocNumber").textContent = state.docNumber || "-";
+      document.getElementById("prevDocDate").textContent = formatDateBR(state.docDate);
+
+      const vWrap = document.getElementById("prevValidityWrap");
+      if (state.docValidity?.trim()) {
+        vWrap.style.display = "block";
+        document.getElementById("prevValidity").textContent = state.docValidity;
+      } else {
+        vWrap.style.display = "none";
+      }
+
+      document.getElementById("prevCompanyName").textContent = state.companyName || "Sua Empresa";
+      const cMeta = [state.companyDoc, state.companyPhone, state.companyEmail].filter(Boolean).join(" • ");
+      document.getElementById("prevCompanyMeta").textContent = cMeta;
+
+      document.getElementById("prevClientName").textContent = state.clientName || "Cliente";
+      const clMeta = [
+        state.clientPhone ? `Tel: ${state.clientPhone}` : "",
+        state.clientEquip ? `Equip./Local: ${state.clientEquip}` : ""
+      ].filter(Boolean).join("  |  ");
+      document.getElementById("prevClientMeta").textContent = clMeta;
+
+      const tbody = document.getElementById("prevItemsBody");
+      tbody.innerHTML = "";
+      state.items.forEach((it) => {
+        const sub = Number(it.qty || 0) * Number(it.price || 0);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeAttr(it.desc || "Item sem descrição")}</td>
+          <td class="num">${Number(it.qty || 0)}</td>
+          <td class="num">${formatBRL(it.price)}</td>
+          <td class="num"><strong>${formatBRL(sub)}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const { subtotal, discount, total } = calcTotals();
+      document.getElementById("prevSubtotal").textContent = formatBRL(subtotal);
+      document.getElementById("prevDiscountRow").style.display = discount > 0 ? "flex" : "none";
+      document.getElementById("prevDiscount").textContent = `- ${formatBRL(discount)}`;
+      document.getElementById("prevTotal").textContent = formatBRL(total);
+      document.getElementById("prevPayment").textContent = state.paymentMethod ? `Pagamento: ${state.paymentMethod}` : "";
+
+      const nWrap = document.getElementById("prevNotesWrap");
+      if (state.notes?.trim()) {
+        nWrap.style.display = "block";
+        document.getElementById("prevNotes").textContent = state.notes;
+      } else {
+        nWrap.style.display = "none";
+      }
+    }
+
+    document.getElementById("btnAddItem").addEventListener("click", () => {
+      state.items.push({ desc: "", qty: 1, price: 0 });
+      saveState();
+      renderItemsEditor();
+      renderPreview();
+    });
+
+    document.getElementById("btnPrint").addEventListener("click", () => {
+      try {
+        window.print();
+        showToast("Abrindo janela de impressão/PDF...");
+      } catch (e) {
+        showToast("Na prévia, use Ctrl+P ou baixe o arquivo index.html para imprimir.");
+      }
+    });
+
+    function buildWhatsAppText() {
+      const { total, discount } = calcTotals();
+      const lines = [
+        `*${(state.docType || "Orçamento").toUpperCase()} #${state.docNumber || "-"}*`,
+        state.companyName ? `_${state.companyName}_` : "",
+        "",
+        `👤 *Cliente:* ${state.clientName || "-"}`,
+        state.clientEquip ? `💻 *Equip./Local:* ${state.clientEquip}` : "",
+        "",
+        "*Serviços / Itens:*"
+      ];
+      state.items.forEach((it) => {
+        const sub = Number(it.qty || 0) * Number(it.price || 0);
+        lines.push(`• ${it.qty}x ${it.desc || "Item"} — ${formatBRL(sub)}`);
+      });
+      if (discount > 0) lines.push(`\nDesconto: - ${formatBRL(discount)}`);
+      lines.push(`\n💰 *Total: ${formatBRL(total)}*`);
+      if (state.paymentMethod) lines.push(`💳 *Pagamento:* ${state.paymentMethod}`);
+      if (state.docValidity) lines.push(`📅 *Validade/Garantia:* ${state.docValidity}`);
+
+      return lines.filter((l) => l !== null && l !== undefined).join("\n").replace(/\n{3,}/g, "\n\n");
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    document.getElementById("btnWhatsApp").addEventListener("click", async () => {
+      const text = buildWhatsAppText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try { await navigator.clipboard.writeText(text); } catch (e) {}
+      } else {
+        copyTextFallback(text);
+      }
+      const digits = (state.clientPhone || "").replace(/\D/g, "");
+      const phone = digits.length >= 10 && digits.length <= 11 ? `55${digits}` : digits;
+      const waUrl = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      showToast("Resumo copiado! Abrindo o WhatsApp...");
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("Limpar os dados e começar um novo documento?")) return;
+      state = defaultState();
+      saveState();
+      bindInputs();
+      renderItemsEditor();
+      renderPreview();
+      showToast("Novo documento pronto.");
+    });
+
+    bindInputs();
+    renderItemsEditor();
+    renderPreview();
+  </script>
+</body>
+</html>
