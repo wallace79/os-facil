@@ -270,9 +270,72 @@
 
     .tabs-bar, .tab-panel.no-print { }
     @media print {
-      .tabs-bar, #panel-history, #panel-clients, #panel-ai { display: none !important; }
+      .tabs-bar, #panel-home, #panel-history, #panel-clients, #panel-ai { display: none !important; }
       #panel-editor { display: block !important; }
     }
+
+    .home-hero {
+      background: linear-gradient(135deg, var(--primary), #176b46);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .home-hero h2 { font-size: 20px; font-weight: 800; color: #fff; margin: 0; text-transform: none; letter-spacing: -0.01em; }
+    .home-hero p { font-size: 13px; color: #dcfce7; margin-top: 3px; }
+    .home-hero .btn-cta {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .home-hero .btn-cta:hover { background: #b37a20; }
+
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .quick-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s, border-color 0.12s, background 0.12s;
+    }
+    .quick-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background: #f8fcf9;
+    }
+    .quick-tile .qt-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: #eaf3ed;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    .quick-tile .qt-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .quick-tile .qt-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
 
     .editor { display: flex; flex-direction: column; gap: 16px; }
 
@@ -514,14 +577,96 @@
   </header>
 
   <nav class="tabs-bar" aria-label="Navegação principal">
-    <button type="button" class="tab-btn active" data-tab="editor">Gerador de OS</button>
+    <button type="button" class="tab-btn active" data-tab="home">Início</button>
+    <button type="button" class="tab-btn" data-tab="editor">Gerador de OS</button>
     <button type="button" class="tab-btn" data-tab="history">Histórico &amp; Recebimentos</button>
     <button type="button" class="tab-btn" data-tab="clients">Clientes</button>
     <button type="button" class="tab-btn" data-tab="ai">Assistente IA</button>
     <a class="nav-link-btn" href="landing.html">Sobre &amp; Planos ↗</a>
   </nav>
 
-  <div class="tab-panel active" id="panel-editor">
+  <!-- Painel: Tela Inicial do App -->
+  <section class="tab-panel active" id="panel-home">
+    <div class="panel-container">
+      <div class="home-hero">
+        <div>
+          <h2 id="homeGreeting">Olá! Bem-vindo ao OS Fácil</h2>
+          <p id="homeCompanyLabel">Gerencie seus orçamentos, clientes e recebimentos em um só lugar.</p>
+        </div>
+        <button type="button" class="btn-cta" data-goto-tab="editor">+ Nova OS / Orçamento</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Recebido (Pago)</div>
+          <div class="kpi-value" id="homeKpiPaid">R$ 0,00</div>
+          <div class="kpi-sub">Total confirmado</div>
+        </div>
+        <div class="kpi-card gold">
+          <div class="kpi-label">A Receber</div>
+          <div class="kpi-value" id="homeKpiPending">R$ 0,00</div>
+          <div class="kpi-sub">Pendentes e aprovadas</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-label">OS Salvas</div>
+          <div class="kpi-value" id="homeKpiDocs">0</div>
+          <div class="kpi-sub" id="homeKpiClients">0 clientes cadastrados</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="doc-section-title" style="margin-bottom:10px;">Atalhos Rápidos</div>
+        <div class="quick-actions-grid">
+          <button type="button" class="quick-tile" data-goto-tab="editor">
+            <span class="qt-icon">📝</span>
+            <span class="qt-title">Nova OS</span>
+            <span class="qt-sub">Gerar PDF e WhatsApp</span>
+          </button>
+          <button type="button" class="quick-tile" data-goto-tab="history">
+            <span class="qt-icon">💰</span>
+            <span class="qt-title">Recebimentos</span>
+            <span class="qt-sub">Ver histórico e status</span>
+          </button>
+          <button type="button" class="quick-tile" data-goto-tab="clients">
+            <span class="qt-icon">👥</span>
+            <span class="qt-title">Clientes</span>
+            <span class="qt-sub">Cadastro e contato</span>
+          </button>
+          <button type="button" class="quick-tile" data-goto-tab="ai">
+            <span class="qt-icon">✨</span>
+            <span class="qt-title">Assistente IA</span>
+            <span class="qt-sub">Montar orçamento rápido</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar-row">
+          <h2 style="margin-bottom:0;">Últimas OS e Orçamentos</h2>
+          <button type="button" data-goto-tab="history" style="padding:5px 11px; font-size:12px;">Ver tudo →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="app-table">
+            <thead>
+              <tr>
+                <th>Nº</th>
+                <th>Cliente</th>
+                <th>Status</th>
+                <th>Valor</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="homeRecentBody"></tbody>
+          </table>
+        </div>
+        <div id="homeRecentEmpty" class="empty-state" style="display:none;">
+          Nenhuma OS salva ainda. Toque em <strong>“+ Nova OS / Orçamento”</strong> para criar a primeira!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="tab-panel" id="panel-editor">
   <main class="layout">
     <section class="editor">
       <div class="card">
@@ -1152,12 +1297,73 @@
     function switchTab(tabName) {
       tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
       tabPanels.forEach((p) => p.classList.toggle("active", p.id === `panel-${tabName}`));
+      if (tabName === "home") renderHome();
       if (tabName === "history") renderHistory();
       if (tabName === "clients") renderClients();
     }
     tabButtons.forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
+    document.querySelectorAll("[data-goto-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.gotoTab));
+    });
+
+    function renderHome() {
+      const list = loadHistory();
+      const clients = loadClients();
+      let paid = 0, pending = 0;
+      list.forEach((r) => {
+        const val = Number(r.total || 0);
+        if (r.docStatus === "Pago") paid += val;
+        else if (r.docStatus === "Pendente" || r.docStatus === "Aprovado") pending += val;
+      });
+      const companyEl = document.getElementById("homeCompanyLabel");
+      if (companyEl) {
+        companyEl.textContent = state.companyName
+          ? `${state.companyName} — Gerencie orçamentos, clientes e recebimentos.`
+          : "Gerencie seus orçamentos, clientes e recebimentos em um só lugar.";
+      }
+      document.getElementById("homeKpiPaid").textContent = formatBRL(paid);
+      document.getElementById("homeKpiPending").textContent = formatBRL(pending);
+      document.getElementById("homeKpiDocs").textContent = String(list.length);
+      document.getElementById("homeKpiClients").textContent = `${clients.length} cliente(s) cadastrado(s)`;
+
+      const tbody = document.getElementById("homeRecentBody");
+      const empty = document.getElementById("homeRecentEmpty");
+      tbody.innerHTML = "";
+      const recent = list.slice(0, 5);
+      if (!recent.length) {
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+      recent.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeAttr(r.docNumber)}</strong></td>
+          <td>${escapeAttr(r.clientName)}</td>
+          <td><span class="status-badge ${statusClass(r.docStatus)}">${escapeAttr(r.docStatus)}</span></td>
+          <td><strong>${formatBRL(r.total)}</strong></td>
+          <td><button type="button" style="padding:4px 9px; font-size:12px;" data-home-open="${idx}">Abrir</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll("[data-home-open]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const all = loadHistory();
+          const item = all[Number(btn.dataset.homeOpen)];
+          if (item?.snapshot) {
+            state = { ...defaultState(), ...item.snapshot };
+            saveState();
+            bindInputs();
+            renderItemsEditor();
+            renderPreview();
+            switchTab("editor");
+            showToast(`Documento #${state.docNumber} carregado.`);
+          }
+        });
+      });
+    }
 
     // --- Histórico & Recebimentos ---
     const HISTORY_KEY = "os_facil_history_v1";
@@ -1600,6 +1806,8 @@
       if (btnInstall) btnInstall.style.display = "none";
       showToast("OS Fácil adicionado à sua tela inicial!");
     });
+
+    renderHome();
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
