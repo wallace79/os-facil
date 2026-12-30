@@ -1,5 +1,5 @@
-const CACHE_NAME = "os-facil-v1";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE_NAME = "os-facil-v2";
+const ASSETS = ["./", "./index.html", "./landing.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

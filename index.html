@@ -102,6 +102,162 @@
 
     @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
 
+    .tabs-bar {
+      background: #e9f0eb;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tab-btn:hover { background: rgba(15, 81, 50, 0.08); color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel-container {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card.gold { border-left-color: var(--accent); }
+    .kpi-card.teal { border-left-color: var(--success); }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-pendente { background: #fef3c7; color: #92400e; }
+    .status-aprovado { background: #dbeafe; color: #1e40af; }
+    .status-pago { background: #d1fae5; color: #065f46; }
+    .status-cancelado { background: #fee2e2; color: #991b1b; }
+
+    .table-wrap { overflow-x: auto; }
+    table.app-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.app-table th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #f8faf8;
+    }
+    table.app-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #eef2ef;
+      vertical-align: middle;
+    }
+    table.app-table tr:last-child td { border-bottom: none; }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .template-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border-color: rgba(197, 139, 42, 0.35);
+      color: #6b4910;
+    }
+    .chip-btn:hover { background: #faeccb; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .nav-link-btn {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-left: auto;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+    .nav-link-btn:hover { background: rgba(15, 81, 50, 0.08); }
+
+    .tabs-bar, .tab-panel.no-print { }
+    @media print {
+      .tabs-bar, #panel-history, #panel-clients, #panel-ai { display: none !important; }
+      #panel-editor { display: block !important; }
+    }
+
     .editor { display: flex; flex-direction: column; gap: 16px; }
 
     .card {
@@ -334,11 +490,21 @@
     </div>
     <div class="actions">
       <button type="button" id="btnReset">Novo / Limpar</button>
+      <button type="button" id="btnSaveHistory">Salvar no Histórico</button>
       <button type="button" class="success" id="btnWhatsApp">Enviar p/ WhatsApp</button>
       <button type="button" class="primary" id="btnPrint">Baixar / Imprimir PDF</button>
     </div>
   </header>
 
+  <nav class="tabs-bar" aria-label="Navegação principal">
+    <button type="button" class="tab-btn active" data-tab="editor">Gerador de OS</button>
+    <button type="button" class="tab-btn" data-tab="history">Histórico &amp; Recebimentos</button>
+    <button type="button" class="tab-btn" data-tab="clients">Clientes</button>
+    <button type="button" class="tab-btn" data-tab="ai">Assistente IA</button>
+    <a class="nav-link-btn" href="landing.html">Sobre &amp; Planos ↗</a>
+  </nav>
+
+  <div class="tab-panel active" id="panel-editor">
   <main class="layout">
     <section class="editor">
       <div class="card">
@@ -365,6 +531,15 @@
             <label for="docValidity">Validade / Garantia</label>
             <input type="text" id="docValidity" placeholder="Ex: 7 dias / 90 dias" />
           </div>
+        </div>
+        <div class="field">
+          <label for="docStatus">Status de Pagamento / Aprovação</label>
+          <select id="docStatus">
+            <option value="Pendente">Pendente</option>
+            <option value="Aprovado">Aprovado (a receber)</option>
+            <option value="Pago">Pago (recebido)</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
         </div>
       </div>
 
@@ -516,6 +691,158 @@
       </article>
     </section>
   </main>
+  </div>
+
+  <!-- Painel: Histórico & Recebimentos -->
+  <section class="tab-panel" id="panel-history">
+    <div class="panel-container">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Recebido (Pago)</div>
+          <div class="kpi-value" id="kpiPaid">R$ 0,00</div>
+          <div class="kpi-sub" id="kpiPaidCount">0 OS pagas</div>
+        </div>
+        <div class="kpi-card gold">
+          <div class="kpi-label">A Receber (Pendente / Aprovado)</div>
+          <div class="kpi-value" id="kpiPending">R$ 0,00</div>
+          <div class="kpi-sub" id="kpiPendingCount">0 OS em aberto</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-label">Ticket Médio</div>
+          <div class="kpi-value" id="kpiAvg">R$ 0,00</div>
+          <div class="kpi-sub">Por documento válido</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Documentos Salvos</div>
+          <div class="kpi-value" id="kpiTotalDocs">0</div>
+          <div class="kpi-sub">No histórico local</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar-row">
+          <h2 style="margin-bottom:0;">Histórico de Orçamentos e OS</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input type="text" id="historySearch" placeholder="Buscar cliente ou nº..." style="width:200px;" />
+            <select id="historyFilter" style="width:150px;">
+              <option value="">Todos os status</option>
+              <option value="Pendente">Pendente</option>
+              <option value="Aprovado">Aprovado</option>
+              <option value="Pago">Pago</option>
+              <option value="Cancelado">Cancelado</option>
+            </select>
+            <button type="button" id="btnExportCSV">Exportar CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="app-table">
+            <thead>
+              <tr>
+                <th>Nº</th>
+                <th>Tipo</th>
+                <th>Cliente</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th>Valor Total</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+        <div id="historyEmpty" class="empty-state" style="display:none;">
+          Nenhuma OS salva ainda. Clique em <strong>“Salvar no Histórico”</strong> na aba Gerador de OS para acompanhar seus recebimentos.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Painel: Clientes -->
+  <section class="tab-panel" id="panel-clients">
+    <div class="panel-container">
+      <div class="card">
+        <h2>Cadastrar / Atualizar Cliente</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="newClientName">Nome ou Empresa *</label>
+            <input type="text" id="newClientName" placeholder="Ex: Clínica Saúde Total" />
+          </div>
+          <div class="field">
+            <label for="newClientPhone">WhatsApp / Telefone</label>
+            <input type="text" id="newClientPhone" placeholder="(11) 98888-8888" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="newClientEquip">Equipamento / Local padrão</label>
+            <input type="text" id="newClientEquip" placeholder="Ex: Rede Wi-Fi / Ar-condicionado" />
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="button" class="primary" id="btnAddClient" style="width:fit-content;">+ Salvar Cliente</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar-row">
+          <h2 style="margin-bottom:0;">Clientes Salvos</h2>
+          <input type="text" id="clientSearch" placeholder="Buscar cliente..." style="width:220px;" />
+        </div>
+        <div class="table-wrap">
+          <table class="app-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>WhatsApp / Telefone</th>
+                <th>Equipamento / Local</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTableBody"></tbody>
+          </table>
+        </div>
+        <div id="clientsEmpty" class="empty-state" style="display:none;">
+          Nenhum cliente cadastrado ainda. Adicione acima ou salve uma OS para facilitar seus próximos orçamentos.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Painel: Assistente IA (Gemini + Modelos Prontos) -->
+  <section class="tab-panel" id="panel-ai">
+    <div class="panel-container">
+      <div class="card">
+        <h2>Assistente IA para Orçamentos (Gemini API)</h2>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+          Descreva o serviço que você vai executar e gere automaticamente itens, valores sugeridos e observações profissionais.
+          Sua chave da API do Gemini fica salva <strong>somente no seu navegador</strong>.
+        </p>
+        <div class="field">
+          <label for="geminiApiKey">Chave da API do Gemini (opcional — se vazio, usa modelos locais inteligentes)</label>
+          <input type="password" id="geminiApiKey" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="aiPrompt">Descreva o trabalho</label>
+          <textarea id="aiPrompt" placeholder="Ex: Instalação de rede Wi-Fi corporativa com 2 roteadores mesh, passagem de 4 pontos de cabo Cat6 e configuração de firewall em escritório de 10 pessoas."></textarea>
+        </div>
+        <div class="template-chips">
+          <button type="button" class="chip-btn" data-template="ti">Modelo: TI / Redes</button>
+          <button type="button" class="chip-btn" data-template="eletrica">Modelo: Elétrica</button>
+          <button type="button" class="chip-btn" data-template="climatizacao">Modelo: Ar-condicionado</button>
+          <button type="button" class="chip-btn" data-template="manutencao">Modelo: Manutenção Geral</button>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="primary" id="btnGenerateAI">Gerar Itens e Escopo</button>
+        </div>
+        <div id="aiResult" style="margin-top:14px; display:none;">
+          <div class="doc-notes" id="aiResultPreview"></div>
+          <div style="margin-top:10px;">
+            <button type="button" class="success" id="btnApplyAI">Aplicar na OS atual</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <div class="toast" id="toast"></div>
 
@@ -527,6 +854,7 @@
       docNumber: "2026-001",
       docDate: new Date().toISOString().slice(0, 10),
       docValidity: "7 dias",
+      docStatus: "Pendente",
       companyName: "InfraFix Soluções em TI",
       companyDoc: "00.000.000/0001-00",
       companyPhone: "(11) 99999-9999",
@@ -578,7 +906,7 @@
 
     function bindInputs() {
       const fields = [
-        "docType", "docNumber", "docDate", "docValidity",
+        "docType", "docNumber", "docDate", "docValidity", "docStatus",
         "companyName", "companyDoc", "companyPhone", "companyEmail",
         "clientName", "clientPhone", "clientEquip",
         "discountValue", "paymentMethod", "notes"
@@ -800,6 +1128,437 @@
     bindInputs();
     renderItemsEditor();
     renderPreview();
+
+    // --- Navegação por Abas ---
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    function switchTab(tabName) {
+      tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      tabPanels.forEach((p) => p.classList.toggle("active", p.id === `panel-${tabName}`));
+      if (tabName === "history") renderHistory();
+      if (tabName === "clients") renderClients();
+    }
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // --- Histórico & Recebimentos ---
+    const HISTORY_KEY = "os_facil_history_v1";
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (e) { return []; }
+    }
+    function saveHistoryList(list) {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function saveCurrentToHistory() {
+      const list = loadHistory();
+      const { total } = calcTotals();
+      const id = state.docNumber || `OS-${Date.now()}`;
+      const record = {
+        id,
+        savedAt: new Date().toISOString(),
+        docType: state.docType || "Orçamento",
+        docNumber: state.docNumber || id,
+        docDate: state.docDate || new Date().toISOString().slice(0, 10),
+        docStatus: state.docStatus || "Pendente",
+        clientName: state.clientName || "Sem cliente",
+        clientPhone: state.clientPhone || "",
+        total,
+        snapshot: JSON.parse(JSON.stringify(state))
+      };
+      const existingIdx = list.findIndex((r) => r.docNumber === record.docNumber && r.docType === record.docType);
+      if (existingIdx >= 0) {
+        list[existingIdx] = record;
+      } else {
+        list.unshift(record);
+      }
+      saveHistoryList(list);
+
+      // Também salva cliente automaticamente se informado
+      if (state.clientName?.trim()) {
+        upsertClient({
+          name: state.clientName.trim(),
+          phone: (state.clientPhone || "").trim(),
+          equip: (state.clientEquip || "").trim()
+        });
+      }
+
+      showToast(`"${record.docType} #${record.docNumber}" salvo no histórico!`);
+    }
+
+    document.getElementById("btnSaveHistory").addEventListener("click", saveCurrentToHistory);
+
+    function statusClass(s) {
+      const map = {
+        "Pendente": "status-pendente",
+        "Aprovado": "status-aprovado",
+        "Pago": "status-pago",
+        "Cancelado": "status-cancelado"
+      };
+      return map[s] || "status-pendente";
+    }
+
+    function renderHistory() {
+      const list = loadHistory();
+      const search = (document.getElementById("historySearch").value || "").toLowerCase();
+      const filterStatus = document.getElementById("historyFilter").value;
+
+      // KPIs gerais
+      let paidTotal = 0, paidCount = 0, pendingTotal = 0, pendingCount = 0, validTotal = 0, validCount = 0;
+      list.forEach((r) => {
+        const val = Number(r.total || 0);
+        if (r.docStatus === "Pago") {
+          paidTotal += val; paidCount++; validTotal += val; validCount++;
+        } else if (r.docStatus === "Pendente" || r.docStatus === "Aprovado") {
+          pendingTotal += val; pendingCount++; validTotal += val; validCount++;
+        }
+      });
+      document.getElementById("kpiPaid").textContent = formatBRL(paidTotal);
+      document.getElementById("kpiPaidCount").textContent = `${paidCount} documento(s) pago(s)`;
+      document.getElementById("kpiPending").textContent = formatBRL(pendingTotal);
+      document.getElementById("kpiPendingCount").textContent = `${pendingCount} documento(s) em aberto`;
+      document.getElementById("kpiAvg").textContent = formatBRL(validCount ? validTotal / validCount : 0);
+      document.getElementById("kpiTotalDocs").textContent = String(list.length);
+
+      const filtered = list.filter((r) => {
+        const matchText = !search ||
+          (r.clientName || "").toLowerCase().includes(search) ||
+          (r.docNumber || "").toLowerCase().includes(search);
+        const matchStatus = !filterStatus || r.docStatus === filterStatus;
+        return matchText && matchStatus;
+      });
+
+      const tbody = document.getElementById("historyTableBody");
+      const empty = document.getElementById("historyEmpty");
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+
+      filtered.forEach((r) => {
+        const realIdx = list.indexOf(r);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeAttr(r.docNumber)}</strong></td>
+          <td>${escapeAttr(r.docType)}</td>
+          <td>${escapeAttr(r.clientName)}</td>
+          <td>${formatDateBR(r.docDate)}</td>
+          <td>
+            <select class="status-badge ${statusClass(r.docStatus)}" data-status-idx="${realIdx}" style="width:auto; border:none; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer;">
+              <option value="Pendente" ${r.docStatus === "Pendente" ? "selected" : ""}>Pendente</option>
+              <option value="Aprovado" ${r.docStatus === "Aprovado" ? "selected" : ""}>Aprovado</option>
+              <option value="Pago" ${r.docStatus === "Pago" ? "selected" : ""}>Pago</option>
+              <option value="Cancelado" ${r.docStatus === "Cancelado" ? "selected" : ""}>Cancelado</option>
+            </select>
+          </td>
+          <td><strong>${formatBRL(r.total)}</strong></td>
+          <td style="white-space:nowrap;">
+            <button type="button" style="padding:4px 9px; font-size:12px;" data-open-idx="${realIdx}">Abrir</button>
+            <button type="button" class="danger-ghost" title="Excluir" data-del-idx="${realIdx}">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-status-idx]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const idx = Number(sel.dataset.statusIdx);
+          const all = loadHistory();
+          if (all[idx]) {
+            all[idx].docStatus = sel.value;
+            if (all[idx].snapshot) all[idx].snapshot.docStatus = sel.value;
+            saveHistoryList(all);
+            renderHistory();
+            showToast(`Status atualizado para "${sel.value}".`);
+          }
+        });
+      });
+
+      tbody.querySelectorAll("[data-open-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.openIdx);
+          const all = loadHistory();
+          if (all[idx]?.snapshot) {
+            state = { ...defaultState(), ...all[idx].snapshot };
+            saveState();
+            bindInputs();
+            renderItemsEditor();
+            renderPreview();
+            switchTab("editor");
+            showToast(`Documento #${state.docNumber} carregado.`);
+          }
+        });
+      });
+
+      tbody.querySelectorAll("[data-del-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!confirm("Remover este registro do histórico?")) return;
+          const idx = Number(btn.dataset.delIdx);
+          const all = loadHistory();
+          all.splice(idx, 1);
+          saveHistoryList(all);
+          renderHistory();
+          showToast("Registro removido.");
+        });
+      });
+    }
+
+    document.getElementById("historySearch").addEventListener("input", renderHistory);
+    document.getElementById("historyFilter").addEventListener("change", renderHistory);
+    document.getElementById("btnExportCSV").addEventListener("click", () => {
+      const list = loadHistory();
+      if (!list.length) return showToast("Nada para exportar ainda.");
+      const header = ["Numero", "Tipo", "Cliente", "Telefone", "Data", "Status", "Total"];
+      const rows = list.map((r) => [
+        r.docNumber, r.docType, r.clientName, r.clientPhone, r.docDate, r.docStatus, String(Number(r.total || 0).toFixed(2)).replace(".", ",")
+      ].map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(";"));
+      const csv = [header.join(";"), ...rows].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `os-facil-historico-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV exportado com sucesso!");
+    });
+
+    // --- Clientes ---
+    const CLIENTS_KEY = "os_facil_clients_v1";
+    function loadClients() {
+      try { return JSON.parse(localStorage.getItem(CLIENTS_KEY) || "[]"); } catch (e) { return []; }
+    }
+    function saveClients(list) {
+      try { localStorage.setItem(CLIENTS_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+    function upsertClient(client) {
+      const list = loadClients();
+      const idx = list.findIndex((c) => c.name.toLowerCase() === client.name.toLowerCase());
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], ...client };
+      } else {
+        list.unshift(client);
+      }
+      saveClients(list);
+    }
+
+    document.getElementById("btnAddClient").addEventListener("click", () => {
+      const name = document.getElementById("newClientName").value.trim();
+      const phone = document.getElementById("newClientPhone").value.trim();
+      const equip = document.getElementById("newClientEquip").value.trim();
+      if (!name) return showToast("Informe o nome do cliente.");
+      upsertClient({ name, phone, equip });
+      document.getElementById("newClientName").value = "";
+      document.getElementById("newClientPhone").value = "";
+      document.getElementById("newClientEquip").value = "";
+      renderClients();
+      showToast("Cliente salvo!");
+    });
+
+    function renderClients() {
+      const list = loadClients();
+      const q = (document.getElementById("clientSearch").value || "").toLowerCase();
+      const filtered = list.filter((c) =>
+        !q || c.name.toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q) || (c.equip || "").toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById("clientsTableBody");
+      const empty = document.getElementById("clientsEmpty");
+      tbody.innerHTML = "";
+      if (!filtered.length) {
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+      filtered.forEach((c) => {
+        const realIdx = list.indexOf(c);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeAttr(c.name)}</strong></td>
+          <td>${escapeAttr(c.phone || "-")}</td>
+          <td>${escapeAttr(c.equip || "-")}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="primary" style="padding:4px 10px; font-size:12px;" data-use-client="${realIdx}">Usar na OS</button>
+            <button type="button" class="danger-ghost" title="Excluir" data-del-client="${realIdx}">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-use-client]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const c = loadClients()[Number(btn.dataset.useClient)];
+          if (!c) return;
+          state.clientName = c.name;
+          state.clientPhone = c.phone || "";
+          state.clientEquip = c.equip || "";
+          saveState();
+          bindInputs();
+          renderPreview();
+          switchTab("editor");
+          showToast(`Cliente "${c.name}" aplicado na OS.`);
+        });
+      });
+
+      tbody.querySelectorAll("[data-del-client]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!confirm("Remover este cliente?")) return;
+          const all = loadClients();
+          all.splice(Number(btn.dataset.delClient), 1);
+          saveClients(all);
+          renderClients();
+          showToast("Cliente removido.");
+        });
+      });
+    }
+    document.getElementById("clientSearch").addEventListener("input", renderClients);
+
+    // --- Assistente IA (Gemini API + Modelos Locais) ---
+    const GEMINI_KEY_STORAGE = "os_facil_gemini_key";
+    const aiKeyEl = document.getElementById("geminiApiKey");
+    aiKeyEl.value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+    aiKeyEl.addEventListener("change", () => {
+      localStorage.setItem(GEMINI_KEY_STORAGE, aiKeyEl.value.trim());
+    });
+
+    const LOCAL_TEMPLATES = {
+      ti: {
+        prompt: "Configuração de rede Wi-Fi corporativa, passagem de 4 pontos Cat6 e revisão de roteador.",
+        items: [
+          { desc: "Configuração e otimização de rede Wi-Fi corporativa", qty: 1, price: 320 },
+          { desc: "Passagem e crimpagem de ponto de rede Cat6", qty: 4, price: 55 },
+          { desc: "Revisão de firewall e regras de segurança", qty: 1, price: 180 }
+        ],
+        notes: "Prazo estimado: 1 dia útil.\nInclui testes de velocidade e cobertura.\nGarantia de 90 dias para o serviço prestado."
+      },
+      eletrica: {
+        prompt: "Troca de disjuntores, instalação de tomadas 20A e revisão do quadro elétrico.",
+        items: [
+          { desc: "Troca e identificação de disjuntores no quadro", qty: 4, price: 65 },
+          { desc: "Instalação de ponto de tomada 20A", qty: 3, price: 85 },
+          { desc: "Mão de obra técnica e teste de carga", qty: 1, price: 220 }
+        ],
+        notes: "Material de consumo não incluso salvo combinação prévia.\nGarantia de 90 dias na instalação."
+      },
+      climatizacao: {
+        prompt: "Higienização completa de ar-condicionado split, limpeza de filtros e teste de gás.",
+        items: [
+          { desc: "Higienização e limpeza química de split 9.000/12.000 BTUs", qty: 2, price: 160 },
+          { desc: "Verificação de pressão de gás e dreno", qty: 2, price: 45 }
+        ],
+        notes: "Recomendada manutenção preventiva a cada 6 meses.\nGarantia de 90 dias no serviço."
+      },
+      manutencao: {
+        prompt: "Visita técnica diagnóstica, ajustes preventivos e troca de componentes desgastados.",
+        items: [
+          { desc: "Visita técnica e diagnóstico completo", qty: 1, price: 120 },
+          { desc: "Manutenção preventiva e ajustes gerais", qty: 1, price: 200 }
+        ],
+        notes: "Peças adicionais serão orçadas à parte mediante aprovação.\nGarantia de 90 dias."
+      }
+    };
+
+    let lastAISuggestion = null;
+
+    document.querySelectorAll("[data-template]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tpl = LOCAL_TEMPLATES[btn.dataset.template];
+        if (!tpl) return;
+        document.getElementById("aiPrompt").value = tpl.prompt;
+        lastAISuggestion = tpl;
+        showAIResult(tpl, "Modelo local pronto");
+      });
+    });
+
+    function showAIResult(data, sourceLabel) {
+      const box = document.getElementById("aiResult");
+      const preview = document.getElementById("aiResultPreview");
+      const lines = [
+        `Origem: ${sourceLabel}`,
+        "",
+        "Itens sugeridos:",
+        ...(data.items || []).map((it) => `• ${it.qty}x ${it.desc} — ${formatBRL(it.price)}`),
+        "",
+        "Observações:",
+        data.notes || ""
+      ];
+      preview.textContent = lines.join("\n");
+      box.style.display = "block";
+    }
+
+    document.getElementById("btnGenerateAI").addEventListener("click", async () => {
+      const prompt = document.getElementById("aiPrompt").value.trim();
+      const apiKey = aiKeyEl.value.trim();
+      if (!prompt) return showToast("Descreva o serviço primeiro.");
+
+      if (!apiKey) {
+        const fallback = {
+          items: [
+            { desc: prompt.slice(0, 90), qty: 1, price: 250 },
+            { desc: "Mão de obra técnica e testes finais", qty: 1, price: 120 }
+          ],
+          notes: "Prazo a combinar.\nGarantia de 90 dias para o serviço prestado.\n(Dica: informe uma chave da Gemini API para sugestões detalhadas.)"
+        };
+        lastAISuggestion = fallback;
+        showAIResult(fallback, "Sugestão local rápida");
+        return;
+      }
+
+      const btn = document.getElementById("btnGenerateAI");
+      btn.disabled = true;
+      btn.textContent = "Gerando com Gemini...";
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Você é um assistente de orçamentos para prestadores de serviço no Brasil. Dado o serviço: "${prompt}", responda SOMENTE um JSON válido no formato {"items":[{"desc":"string","qty":1,"price":150}],"notes":"string"} com valores realistas em BRL e observações profissionais curtas.`
+                }]
+              }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          }
+        );
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.items) || !parsed.items.length) throw new Error("Resposta inválida");
+        lastAISuggestion = parsed;
+        showAIResult(parsed, "Gemini 2.5 Flash");
+        showToast("Sugestão gerada com Gemini!");
+      } catch (err) {
+        showToast("Erro ao consultar Gemini API. Verifique a chave.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Gerar Itens e Escopo";
+      }
+    });
+
+    document.getElementById("btnApplyAI").addEventListener("click", () => {
+      if (!lastAISuggestion) return;
+      if (Array.isArray(lastAISuggestion.items) && lastAISuggestion.items.length) {
+        state.items = lastAISuggestion.items.map((it) => ({
+          desc: String(it.desc || "Serviço"),
+          qty: Number(it.qty || 1),
+          price: Number(it.price || 0)
+        }));
+      }
+      if (lastAISuggestion.notes) state.notes = lastAISuggestion.notes;
+      saveState();
+      bindInputs();
+      renderItemsEditor();
+      renderPreview();
+      switchTab("editor");
+      showToast("Itens e observações aplicados na OS!");
+    });
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
