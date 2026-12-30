@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f5132" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <title>OS Fácil — Gerador de Orçamento e Ordem de Serviço</title>
   <style>
@@ -101,6 +102,21 @@
     }
 
     @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
+
+    @media (max-width: 600px) {
+      header.topbar { padding: 12px 14px; }
+      .tabs-bar { padding: 8px 12px; }
+      .layout { padding: 0 12px 32px; gap: 16px; }
+      .panel-container { padding: 0 12px 32px; }
+      .paper { padding: 20px 16px; min-height: auto; overflow-x: auto; }
+      .doc-header { flex-direction: column; gap: 12px; }
+      .doc-meta { text-align: left; min-width: 0; }
+      .doc-totals { width: 100%; }
+      .doc-footer { grid-template-columns: 1fr; gap: 16px; }
+      .item-header { grid-template-columns: 1fr 54px 86px 28px; gap: 4px; }
+      .item-row { grid-template-columns: 1fr 54px 86px 28px; gap: 4px; }
+      #historySearch, #historyFilter, #clientSearch { width: 100% !important; }
+    }
 
     .tabs-bar {
       background: #e9f0eb;
