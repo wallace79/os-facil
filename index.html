@@ -505,6 +505,7 @@
       </div>
     </div>
     <div class="actions">
+      <button type="button" id="btnInstall" style="display:none; border-color: var(--accent); color: var(--primary);">📲 Instalar App</button>
       <button type="button" id="btnReset">Novo / Limpar</button>
       <button type="button" id="btnSaveHistory">Salvar no Histórico</button>
       <button type="button" class="success" id="btnWhatsApp">Enviar p/ WhatsApp</button>
@@ -1574,6 +1575,30 @@
       renderPreview();
       switchTab("editor");
       showToast("Itens e observações aplicados na OS!");
+    });
+
+    let deferredInstallPrompt = null;
+    const btnInstall = document.getElementById("btnInstall");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (btnInstall) btnInstall.style.display = "inline-flex";
+    });
+    if (btnInstall) {
+      btnInstall.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          showToast("OS Fácil instalado na tela inicial!");
+        }
+        deferredInstallPrompt = null;
+        btnInstall.style.display = "none";
+      });
+    }
+    window.addEventListener("appinstalled", () => {
+      if (btnInstall) btnInstall.style.display = "none";
+      showToast("OS Fácil adicionado à sua tela inicial!");
     });
 
     if ("serviceWorker" in navigator) {
